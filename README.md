@@ -1,0 +1,1 @@
+DEPUN SINGUR - distributie versiuni
