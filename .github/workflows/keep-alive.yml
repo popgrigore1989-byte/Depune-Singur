@@ -1,14 +1,15 @@
 # .github/workflows/keep-alive.yml
-# Tine proiectul Supabase (free) activ: face un SELECT mic in fiecare zi,
-# ca sa nu treaca pragul de 7 zile de inactivitate si sa fie pus in pauza.
-# Un singur workflow acopera TOT proiectul (toate licentele), fiindca e o singura baza.
+# Tine proiectul Supabase (free) activ: un SELECT mic in fiecare zi, ca sa nu intre in pauza (prag 7 zile).
+# Foloseste DOAR headerul apikey cu cheia publishable (cheile noi sb_... NU sunt JWT, deci Authorization: Bearer
+# le respinge cu 401). URL-ul si cheia publishable sunt publice (cheia e deja in aplicatie), deci stau direct aici,
+# fara secrete.
 
 name: Keep Supabase Alive
 
 on:
   schedule:
-    - cron: "0 8 * * *"   # zilnic, la 08:00 UTC
-  workflow_dispatch: {}    # permite si rulare manuala din tab-ul Actions
+    - cron: "0 8 * * *"   # zilnic, 08:00 UTC
+  workflow_dispatch: {}    # permite rulare manuala
 
 jobs:
   ping:
@@ -16,15 +17,16 @@ jobs:
     steps:
       - name: Ping Supabase (SELECT mic)
         run: |
-          code=$(curl -s -o /dev/null -w "%{http_code}" \
-            "${SUPABASE_URL}/rest/v1/licente_emise?select=cod&limit=1" \
-            -H "apikey: ${SUPABASE_KEY}" \
-            -H "Authorization: Bearer ${SUPABASE_KEY}")
+          URL="https://kjkdlwjmswdwnnziswrl.supabase.co"
+          KEY="sb_publishable_yQgdHW1aYGllMvkFXCaibw_KnnKTqX3"
+          resp=$(curl -s -w $'\n%{http_code}' \
+            "$URL/rest/v1/licente_emise?select=cod&limit=1" \
+            -H "apikey: $KEY")
+          code=$(printf '%s\n' "$resp" | tail -n 1)
+          body=$(printf '%s\n' "$resp" | sed '$d')
           echo "HTTP $code"
-          # 2xx = activitate inregistrata (proiectul ramane activ). Orice alt cod = eroare.
+          echo "Raspuns server: $body"
           if [ "$code" -lt 200 ] || [ "$code" -ge 300 ]; then
             echo "Ping esuat (HTTP $code)"; exit 1
           fi
-        env:
-          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-          SUPABASE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          echo "OK - proiectul ramane activ."
