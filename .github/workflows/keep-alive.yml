@@ -20,7 +20,7 @@ jobs:
           URL="https://kjkdlwjmswdwnnziswrl.supabase.co"
           KEY="sb_publishable_yQgdHW1aYGllMvkFXCaibw_KnnKTqX3"
           resp=$(curl -s -w $'\n%{http_code}' \
-            "$URL/rest/v1/licente_emise?select=cod&limit=1" \
+            "$URL/rest/v1/keepalive?select=id&limit=1" \
             -H "apikey: $KEY")
           code=$(printf '%s\n' "$resp" | tail -n 1)
           body=$(printf '%s\n' "$resp" | sed '$d')
